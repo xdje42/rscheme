@@ -48,9 +48,6 @@ timebase/timebase.o:
 	@# Override srcdir passed in from pkg-bld.
 	cd timebase ; $(MAKE) timebase.o srcdir=$(srcdir)/timebase
 
-depend::
-	$(CC) -MM $(CFLAGS) $(CFILES) $(CTL_CFILES)
-
 # Installation
 
 install: $(INSTALL_INCLUDE) $(INSTALL_LIB) $(INSTALL_BIN) install-scheme
@@ -113,6 +110,21 @@ Makefile: Makefile.in config.status
 config.status: configure
 	./config.status --recheck
 
+# Auto-dependency generation
+
+DEPFILES = \
+	$(CFILES:%.c=$(DEPDIR)/%.d) \
+	$(CTL_CFILES:%.c=$(DEPDIR)/%.d) \
+	$(SCFILES:%.c=$(DEPDIR)/%.d) \
+
+%.o: %.c | $(DEPDIR)
+	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
+
+-include $(DEPFILES)
+
 #
 #  cleanup
 #
@@ -123,4 +135,5 @@ clean::
 	rm -f $(OFILES) $(SCFILES) $(PRODUCT)
 	rm -f lssctl $(CTL_OFILES)
 	rm -f $(M_OUT) $(M_PROD) $(M_TEMP)
+	rm -rf $(DEPDIR)
 	cd timebase ; $(MAKE) clean

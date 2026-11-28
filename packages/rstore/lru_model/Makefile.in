@@ -11,16 +11,22 @@ XCFLAGS = -I.. -I$(srcdir)/../lss
 
 CFILES=load.c store.c
 OFILES=$(CFILES:.c=.o)
+DEPFILES=$(CFILES:%.c=$(DEPDIR)/%.d)
 
 .PHONY: all clean
 
 all: $(OFILES)
 
-store.o: $(srcdir)/lru_model/store.c $(srcdir)/page_storer.ci
+store.o: $(srcdir)/lru_model/store.c $(srcdir)/page_storer.ci $(DEPDIR)
 	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
 
-load.o: $(srcdir)/lru_model/load.c $(srcdir)/page_loader.ci
+load.o: $(srcdir)/lru_model/load.c $(srcdir)/page_loader.ci $(DEPDIR)
 	$(CC) -c $< -o $@ $(CPPFLAGS) $(ALL_CFLAGS)
+
+$(DEPDIR):
+	mkdir -p $@
 
 clean::
 	rm -f $(OFILES)
+
+-include $(DEPFILES)
