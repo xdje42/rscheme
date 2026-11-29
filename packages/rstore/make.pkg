@@ -5,8 +5,8 @@ all:: configure
 	$(abs_top_srcdir)/packages/rstore/configure --prefix=$(INSTALL_DIR) --with-rs=$(RSCHEME_DIR)/bin/rs
 	$(MAKE) all
 
-install::
+install:
 	$(MAKE) install
 
-clean::
+clean:
 	if test -f Makefile ; then $(MAKE) clean ; fi
