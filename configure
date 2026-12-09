@@ -6881,7 +6881,7 @@ ac_config_files="$ac_config_files handc/gc/Makefile:handc/cfg/gc/$GC/Makefile.in
 ac_config_files="$ac_config_files handc/gcadapt/Makefile:handc/cfg/gcadapt/$GC/Makefile.in"
 
 
-ac_config_files="$ac_config_files test/Makefile"
+ac_config_files="$ac_config_files test/Makefile test/test-config.scm"
 
 
 # If building stage0 then there are makefiles in stage0 that we need to copy
@@ -7578,6 +7578,7 @@ do
     "handc/gc/Makefile") CONFIG_FILES="$CONFIG_FILES handc/gc/Makefile:handc/cfg/gc/$GC/Makefile.in" ;;
     "handc/gcadapt/Makefile") CONFIG_FILES="$CONFIG_FILES handc/gcadapt/Makefile:handc/cfg/gcadapt/$GC/Makefile.in" ;;
     "test/Makefile") CONFIG_FILES="$CONFIG_FILES test/Makefile" ;;
+    "test/test-config.scm") CONFIG_FILES="$CONFIG_FILES test/test-config.scm" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac
