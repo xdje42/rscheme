@@ -1,0 +1,5 @@
+;; Various configure-time related defintions used by the testsuite.
+;; This file uses the convention symbols beginning wih $ are constants.
+
+(define $srcdir "@srcdir@")
+

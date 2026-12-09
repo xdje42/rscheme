@@ -838,7 +838,7 @@ AC_CONFIG_FILES([handc/rdln/Makefile:handc/cfg/rdln/$RDLN/Makefile.in])
 AC_CONFIG_FILES([handc/gc/Makefile:handc/cfg/gc/$GC/Makefile.in])
 AC_CONFIG_FILES([handc/gcadapt/Makefile:handc/cfg/gcadapt/$GC/Makefile.in])
 
-AC_CONFIG_FILES([test/Makefile])
+AC_CONFIG_FILES([test/Makefile test/test-config.scm])
 
 # If building stage0 then there are makefiles in stage0 that we need to copy
 # to the build directory, and other build-time files to support building
