@@ -64,7 +64,7 @@ unsigned i;
 
 (define-glue (process-exit* code)
 {
-   exit( fx2int( code ) );
+   exit( fx2rawint( code ) );
    RETURN0();
 })
 
@@ -78,7 +78,7 @@ unsigned i;
 
 (define-glue (word-size-bits)
 {
-   REG0 = int2fx( WORD_SIZE_BITS );
+   REG0 = rawint2fx( WORD_SIZE_BITS );
    RETURN1();
 })
 
