@@ -26,12 +26,17 @@ const UINT_WORD *s2 = (const UINT_WORD *)PTR_TO_DATAPTR(str2);
     if (n != SIZEOF_PTR(str2))
 	return NO;
 
+    // Convert number of bytes to number of words. Since the last word is
+    // zeroed, we can compare by words instead of bytes.
+    n = (n + sizeof(UINT_WORD) - 1) / sizeof(UINT_WORD);
+
     while (n > 0)
     {
 	if (*s1++ != *s2++)
-	    return NO;
-	n -= SLOT(1);
+	  return NO;
+	--n;
     }
+
     return YES;
 }
 
