@@ -1,0 +1,14 @@
+# See https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+# Quick ref: clang-format -style=<style> -dump-config
+# style = llvm|gnu|mozilla|google
+
+BasedOnStyle: GNU
+
+---
+Language: Cpp
+
+# Force pointers to the type for C++.
+DerivePointerAlignment: false
+PointerAlignment: Left
+
+# TODO: wip
