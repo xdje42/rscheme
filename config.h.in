@@ -120,7 +120,6 @@
 #undef RECORD_CALL_CHAIN
 #undef STACK_CACHE
 #undef USE_CONSTRUCTOR_EXPRS
-#undef _rs_volatile
 #undef _rs_inline
 #undef _rs_noreturn
 #undef TIMER_IS_MONOTONE_COUNTER
