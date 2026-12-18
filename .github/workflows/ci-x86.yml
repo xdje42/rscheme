@@ -1,0 +1,145 @@
+# -*- indent-tabs-mode: nil -*-
+
+name: C and Scheme CI, X86-64
+
+on:
+  push:
+    branches: [ "github-ci" ]
+  pull_request:
+    branches: [ "github-ci" ]
+
+  # Enable manual triggering using the Actions page.
+  # Note: This only works if present on the default branch.
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Ubuntu 64-bit Linux build with gcc and run tests.
+  x86-64:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 1. Install GCC, Make, and the GMP development headers
+      - name: Install system dependencies
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          sudo apt-get update
+          : sudo apt-get install -y build-essential libgmp-dev
+
+      # 2. Cache the bootstrap RScheme to avoid recompiling every run
+      - name: Cache RScheme
+        id: cache-rscheme
+        uses: actions/cache@v4
+        with:
+          path: ~/rscheme-bootstrap-x86-64
+          key: ${{ runner.os }}-rscheme-0.7.3.4
+
+      # 3. Build the bootstrap RScheme from source if not found in cache
+      # N.B. The steps here are specifically for rs-0.7.3.4-b7, they won't
+      # work on newer releases.
+      - name: Install RScheme
+        if: steps.cache-rscheme.outputs.cache-hit != 'true'
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          git clone https://github.com/xdje42/rscheme-releases /tmp/rscheme
+          cd /tmp/rscheme
+          git switch rs-0.7.3.4-b7
+          ls -CF
+          sh unpack-release.sh
+          sh build-release.sh amd64-linux $HOME/rscheme-bootstrap-x86-64
+
+      # 4. Add RScheme binaries to PATH for subsequent steps
+      - name: Add RScheme to PATH
+        run: |
+          /bin/sh -c pwd
+          echo "$HOME/rscheme-bootstrap-x86-64/bin" >> $GITHUB_PATH
+
+      # 5. Build Rscheme
+      - name: Build project
+        run: |
+          /bin/sh -c pwd
+          echo make
+
+      # 6. Run tests
+      - name: Run tests
+        run: |
+          /bin/sh -c pwd
+          echo make check
+
+  # Ubuntu22 32-bit Linux build with gcc and run tests.
+  x86-32:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 1. Install tools and libraries
+      # Install multilib for non-cross-compiling Linux build.
+      # GA CI uses packages.microsoft.com which is missing i386 packages, and
+      # attempts at using apt with us.archive-ubuntu.com hit dep issues:
+      # so we manually install the i386 packages we need.
+      - name: Create Build Environment
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          sudo dpkg --add-architecture i386
+          sudo add-apt-repository 'deb [arch=i386] http://us.archive.ubuntu.com/ubuntu jammy main'
+          sudo apt update
+          sudo apt-get update
+          wget https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 21
+          sudo apt-get install -y g++-multilib
+
+      # 2. Cache the bootstrap RScheme to avoid recompiling every run
+      - name: Cache RScheme
+        id: cache-rscheme
+        uses: actions/cache@v4
+        with:
+          path: ~/rscheme-bootstrap-x86-32
+          key: ${{ runner.os }}-rscheme-0.7.3.4
+
+      # 3. Build the bootstrap RScheme from source if not found in cache
+      # N.B. The steps here are specifically for rs-0.7.3.4-b7, they won't
+      # work on newer releases.
+      - name: Install RScheme
+        if: steps.cache-rscheme.outputs.cache-hit != 'true'
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          git clone https://github.com/xdje42/rscheme-releases /tmp/rscheme
+          cd /tmp/rscheme
+          git switch rs-0.7.3.4-b7
+          ls -CF
+          sh unpack-release.sh
+          sh build-release.sh i386-linux $HOME/rscheme-bootstrap-x86-32
+
+      # 4. Add RScheme binaries to PATH for subsequent steps
+      - name: Add RScheme to PATH
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          echo "$HOME/rscheme-bootstrap-x86-32/bin" >> $GITHUB_PATH
+
+      # 5. Build Rscheme
+      - name: Build project
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          echo make
+
+      # 6. Run tests
+      - name: Run tests
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          echo make check
