@@ -1,6 +1,6 @@
 # -*- indent-tabs-mode: nil -*-
 
-name: C and Scheme CI, X86-64
+name: Basic Rscheme Build And Test
 
 on:
   push:
@@ -17,7 +17,7 @@ defaults:
     shell: bash -xeo pipefail {0}
 
 jobs:
-  # Ubuntu 64-bit Linux build with gcc and run tests.
+  # Ubuntu 64-bit Linux build
   x86-64:
     runs-on: ubuntu-latest
 
@@ -67,7 +67,7 @@ jobs:
         run: |
           /bin/sh -c pwd
           ls -CF
-          echo make -w
+          /bin/sh .github/scripts/build-release.sh amd64-linux base "$RUNNER_TEMP/build" "$RUNNER_TEMP/release"
 
       # 6. Run tests
       - name: Run tests
@@ -76,7 +76,7 @@ jobs:
           ls -CF
           echo make -w check
 
-  # Ubuntu22 32-bit Linux build with gcc and run tests.
+  # Ubuntu 32-bit Linux build
   x86-32:
     runs-on: ubuntu-latest
 
@@ -129,7 +129,6 @@ jobs:
       - name: Add RScheme to PATH
         run: |
           /bin/sh -c pwd
-          ls -CF
           echo "$HOME/rscheme-bootstrap-x86-32/bin" >> "$GITHUB_PATH"
 
       # 5. Build Rscheme
@@ -137,7 +136,68 @@ jobs:
         run: |
           /bin/sh -c pwd
           ls -CF
-          echo make -w
+          /bin/sh .github/scripts/build-release.sh i386-linux base "$RUNNER_TEMP/build" "$RUNNER_TEMP/release"
+
+      # 6. Run tests
+      - name: Run tests
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          echo make -w check
+
+  # Apple 64-bit Macos build
+  aarch64:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 1. Install GMP and other needed dependencies
+      # Homebrew is already installed
+      # cpio is used by 0.7.3.4
+      - name: Install system dependencies
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          brew install cpio gmp
+          echo "/opt/homebrew/opt/cpio/bin" >> "$GITHUB_PATH"
+
+      # 2. Cache the bootstrap RScheme to avoid recompiling every run
+      - name: Cache RScheme
+        id: cache-rscheme
+        uses: actions/cache@v4
+        with:
+          path: ~/rscheme-bootstrap-aarch64
+          key: ${{ runner.os }}-rscheme-0.7.3.4
+
+      # 3. Build the bootstrap RScheme from source if not found in cache
+      # N.B. The steps here are specifically for rs-0.7.3.4-b7, they won't
+      # work on newer releases.
+      - name: Install RScheme
+        if: steps.cache-rscheme.outputs.cache-hit != 'true'
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          git clone https://github.com/xdje42/rscheme-releases "$RUNNER_TEMP/rscheme"
+          cd "$RUNNER_TEMP/rscheme"
+          git switch rs-0.7.3.4-b7
+          ls -CF
+          /bin/sh unpack-release.sh
+          /bin/sh build-release.sh aarch64-darwin $HOME/rscheme-bootstrap-aarch64
+
+      # 4. Add RScheme binaries to PATH for subsequent steps
+      - name: Add RScheme to PATH
+        run: |
+          /bin/sh -c pwd
+          echo "$HOME/rscheme-bootstrap-aarch64/bin" >> "$GITHUB_PATH"
+
+      # 5. Build Rscheme
+      - name: Build project
+        run: |
+          /bin/sh -c pwd
+          ls -CF
+          /bin/sh .github/scripts/build-release.sh aarch64-darwin base "$RUNNER_TEMP/build" "$RUNNER_TEMP/release"
 
       # 6. Run tests
       - name: Run tests
