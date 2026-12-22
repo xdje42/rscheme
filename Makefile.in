@@ -1,4 +1,3 @@
-# Trigger CI run
 # Top level Rscheme Makefile
 
 RSCHEME_VERSION=@RSCHEME_VERSION@
