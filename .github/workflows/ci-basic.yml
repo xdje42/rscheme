@@ -9,9 +9,9 @@ on:
   # gihub-ci-testing is for developing/testing CI, it is force-pushed as needed
   # main is the upstream main branch
   push:
-    branches: [ "github-ci-testing", "main" ]
+    branches: [ "github-ci-testing", "main", "xmain" ]
   pull_request:
-    branches: [ "github-ci-testing", "main" ]
+    branches: [ "github-ci-testing", "main", "xmain" ]
 
   # Enable manual triggering using the Actions page.
   # Note: This only works if present on the default branch.
